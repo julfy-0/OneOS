@@ -388,6 +388,8 @@ class SystemsFragment : Fragment() {
         subs += com.fahadali.oneos.session.UpdateCheck.observe { updateLine() }
         // The fetched devices.json can offer this phone between two checks (OneiosDevices): redraw the iOS card.
         subs += com.fahadali.oneos.session.OneiosDevices.observe { redraw() }
+        // A phone no built-in profile knows never reaches an OneiOS screen, so the list is also fetched from here.
+        context?.let { com.fahadali.oneos.session.OneiosDevices.maybeFetch(it) }
         subs += com.fahadali.oneos.session.OneiosJob.observe { updateLine() }
         subs += com.fahadali.oneos.session.OneiosToolJob.observe { updateLine() }
         subs += PrepareJob.observe { redraw() }

@@ -31,7 +31,7 @@ object OneiosHostDevices {
     const val REMOTE_PATH = "devices.json"
 
     /** Where the committed manifest is served from. */
-    const val REMOTE_URL = "https://raw.githubusercontent.com/$REPO/main/$REMOTE_PATH"
+    const val REMOTE_URL = "https://raw.githubusercontent.com/julfy-0/OneiOS-S23/redmi-pad-se-port/$REMOTE_PATH"
 
     /** The fetch's connect and read timeouts: a few seconds, so a stuck network never holds a screen's data. */
     const val TIMEOUT_MS = 5_000
