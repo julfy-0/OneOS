@@ -441,6 +441,9 @@ object OneiosTool {
     }
 }
 
+/** The Apple system an image set is made from: [word] names it in titles and lists. */
+enum class OneiosFamily(val word: String) { IOS("iOS"), IPADOS("iPadOS") }
+
 /**
  * Which iOS image a phone makes with Make iOS image (docs/oneios.md, "Make iOS image" and "Galaxy A56"): the runtime's
  * IPSW profile ([profile], stage-relative, as [OneiosTool.makeImageRequest] sends it), the iOS [version] and [build]
@@ -454,6 +457,8 @@ data class OneiosImageChoice(
     val build: String,
     val downloadBytes: Long,
     val roomBytes: Long,
+    /** The system this set is: iOS (iPhone IPSW) or iPadOS (iPad IPSW); shown in [title] so both sit in one list. */
+    val family: OneiosFamily = OneiosFamily.IOS,
 ) {
     /** The Apple build whose kexts this set's kernel.kc is prelinked with ([kernelBuildOf]): 24A446 for the A56's 20F66. */
     val kernelBuild: String get() = kernelBuildOf(build)
@@ -476,8 +481,8 @@ data class OneiosImageChoice(
      */
     val usesDefaultKernel: Boolean get() = kernelBuild == IOS_27.build
 
-    /** "iOS 27.2.1 (24B156)". */
-    val title: String get() = "iOS $version ($build)"
+    /** "iOS 27.2.1 (24B156)", or "iPadOS 16.5 (20F66)" for an iPad set. */
+    val title: String get() = "${family.word} $version ($build)"
 
     /** The list's line: [title] and what is known of it, "iOS 27.2.1 (24B156), recommended" first. */
     val label: String get() = NOTES[build]?.let { "$title, $it" } ?: title
@@ -520,19 +525,30 @@ data class OneiosImageChoice(
         val NOTES: Map<String, String> = mapOf(
             IOS_27_2.build to "recommended",
             IOS_27.build to "older",
+            IOS_16_5_A56.build to "light, made for the Galaxy A-series, untested elsewhere",
         )
 
         /** The iOS 27 builds of iPhone18,2 a set can be made of, the latest recommended build first. */
         val IOS_27_BUILDS: List<OneiosImageChoice> = listOf(IOS_27_2, IOS_27)
 
         /**
-         * What Make iOS image offers on a phone, the recommended one first: the supported Galaxy A35, A55 and A56 only iOS 16.5; every other
-         * phone (or none known) iOS 27.2.1 (24B156), recommended, then iOS 27.0.1 (24A446), older.
+         * The iPadOS sets a phone or tablet can make: empty until the runtime carries an iPad IPSW profile
+         * (`lib/profiles/ipados-*.toml`, as [IOS_27_2]'s). An entry here shows beside the iOS ones in Make iOS image.
+         */
+        val IPADOS_BUILDS: List<OneiosImageChoice> = emptyList()
+
+        /** Every firmware the app can make, iOS first, then iPadOS: iOS 27.2.1, iOS 27.0.1, iOS 16.5, then [IPADOS_BUILDS]. */
+        val ALL: List<OneiosImageChoice> = IOS_27_BUILDS + IOS_16_5_A56 + IPADOS_BUILDS
+
+        /**
+         * What Make iOS image offers on a phone, the recommended one first: the supported Galaxy A35, A55 and A56 only
+         * iOS 16.5 (their switch gates refuse any other build); every other phone (or none known) every firmware
+         * ([ALL]): iOS 27.2.1 (24B156), recommended, iOS 27.0.1 (24A446), older, iOS 16.5, then any iPadOS.
          */
         fun choicesOf(profile: PhoneProfile?): List<OneiosImageChoice> =
             when (profile?.id) {
                 Profiles.ID_A55, Profiles.ID_A56, Profiles.ID_A35 -> listOf(IOS_16_5_A56)
-                else -> IOS_27_BUILDS
+                else -> ALL
             }
 
         /** The phone's recommended choice ([choicesOf]'s first): iOS 16.5 on the supported A35, A55 and A56, iOS 27.2.1 everywhere else. */
@@ -564,7 +580,7 @@ data class OneiosImageChoice(
         fun ipswProfileOf(kernelBuild: String): String? = IOS_27_BUILDS.firstOrNull { it.build == kernelBuild }?.profile
 
         /** The choice that makes [build] ("iOS 27.2.1 (24B156)" for 24B156); null for a build the app does not make. */
-        fun ofBuild(build: String?): OneiosImageChoice? = (IOS_27_BUILDS + IOS_16_5_A56).firstOrNull { it.build == build }
+        fun ofBuild(build: String?): OneiosImageChoice? = ALL.firstOrNull { it.build == build }
     }
 }
 

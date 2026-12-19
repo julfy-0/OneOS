@@ -865,27 +865,36 @@ class OneiosTest {
     }
 
     /**
-     * Make iOS image offers both iOS 27 builds on every phone but the A56: latest iOS 27.2.1 (24B156), recommended,
-     * first and the default; older iOS 27.0.1 (24A446) second; each with the download and room its profile gives
+     * Make iOS image offers every firmware on every phone but the A35, A55 and A56: latest iOS 27.2.1 (24B156),
+     * recommended, first and the default; older iOS 27.0.1 (24A446) second; iOS 16.5 (20F66) third; each with the
+     * download and room its profile gives
      * (profiles/ios-27.2.1-iPhone18,2.toml: 13 members, 11,718,249,424 bytes = 10.91 GiB, need_gib 32;
      * 24A446's 10.59 GiB and need_gib 30). The A56 makes only iOS 16.5. The pick is what make-image builds.
      */
     @Test
     fun everyIos27PhoneOffersBothBuildsTheTestedOneFirst() {
         for (p in Profiles.BUILT_IN.filter { it.id !in setOf(Profiles.ID_A55, Profiles.ID_A56, Profiles.ID_A35) } + listOf(null)) {
-            assertEquals(p?.id, listOf(OneiosImageChoice.IOS_27_2, OneiosImageChoice.IOS_27), OneiosImageChoice.choicesOf(p))
+            assertEquals(p?.id, listOf(OneiosImageChoice.IOS_27_2, OneiosImageChoice.IOS_27, OneiosImageChoice.IOS_16_5_A56), OneiosImageChoice.choicesOf(p))
+            assertEquals(p?.id, OneiosImageChoice.ALL, OneiosImageChoice.choicesOf(p))
             assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p))
             assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p, "24B156"))
             assertEquals(p?.id, OneiosImageChoice.IOS_27, OneiosImageChoice.of(p, "24A446"))
             assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p, null))
-            assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p, "20F66"))
+            assertEquals(p?.id, OneiosImageChoice.IOS_16_5_A56, OneiosImageChoice.of(p, "20F66"))
+            assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p, "no-such-build"))
         }
         val a56 = Profiles.resolve("SM-A566B", "a56x", "s5e8855").profile
         assertEquals(listOf(OneiosImageChoice.IOS_16_5_A56), OneiosImageChoice.choicesOf(a56))
         assertEquals(OneiosImageChoice.IOS_16_5_A56, OneiosImageChoice.of(a56, "24B156"))
         assertEquals("iOS 27.2.1 (24B156), recommended", OneiosImageChoice.IOS_27_2.label)
         assertEquals("iOS 27.0.1 (24A446), older", OneiosImageChoice.IOS_27.label)
-        assertEquals("iOS 16.5 (20F66)", OneiosImageChoice.IOS_16_5_A56.label)
+        assertEquals("iOS 16.5 (20F66)", OneiosImageChoice.IOS_16_5_A56.title)
+        assertEquals("iOS 16.5 (20F66), light, made for the Galaxy A-series, untested elsewhere", OneiosImageChoice.IOS_16_5_A56.label)
+        // An iPad set names its family in the title, beside the iOS ones in the same list.
+        val ipad = OneiosImageChoice.IOS_16_5_A56.copy(family = OneiosFamily.IPADOS)
+        assertEquals("iPadOS 16.5 (20F66)", ipad.title)
+        assertEquals(OneiosFamily.IOS, OneiosImageChoice.IOS_27_2.family)
+        assertTrue(OneiosImageChoice.ALL.all { it.family == OneiosFamily.IOS } || OneiosImageChoice.IPADOS_BUILDS.isNotEmpty())
         assertEquals(emptySet<String>(), OneiosImageChoice.NOT_BOOTED)
         val r = OneiosImageChoice.IOS_27_2
         assertEquals("runtime/lib/profiles/ios-27.2.1-iPhone18-2.toml", r.profile)

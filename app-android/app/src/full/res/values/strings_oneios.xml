@@ -59,7 +59,7 @@
     <string name="oneios_make_image_free">This phone has %1$s free.</string>
     <string name="oneios_make_image_free_short">This phone has %1$s free, less than that. Free up space in One UI first; the build checks the exact room before it downloads anything.</string>
     <string name="oneios_make_image_start">Make it</string>
-    <string name="oneios_make_image_pick_title">Which iOS should this phone make?</string>
+    <string name="oneios_make_image_pick_title">Which iOS or iPadOS should this device make?</string>
     <string name="oneios_make_image_pick_line">About %1$s to download, once · needs about %2$s free</string>
     <string name="oneios_make_image_not_booted">This build has not been booted on a phone yet. If it does not start, make the recommended iOS build instead.</string>
     <string name="oneios_make_image_of">Make iOS %1$s</string>
