@@ -88,7 +88,7 @@ class OneiosToolActivity : EdgeToEdgeActivity() {
                 ?: OneiosToolJob.interruptedBuild(this)
             val choices = OneiosJob.imageChoices()
             if (choices.size > 1) {
-                choices.firstOrNull { it.build == build }?.let { return getString(R.string.oneios_make_image_of, "${it.version} (${it.build})") }
+                choices.firstOrNull { it.key == build }?.let { return getString(R.string.oneios_make_image_of, "${it.version} (${it.build})") }
             }
         }
         return getString(

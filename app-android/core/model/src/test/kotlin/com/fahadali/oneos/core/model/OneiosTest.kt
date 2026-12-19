@@ -874,13 +874,14 @@ class OneiosTest {
     @Test
     fun everyIos27PhoneOffersBothBuildsTheTestedOneFirst() {
         for (p in Profiles.BUILT_IN.filter { it.id !in setOf(Profiles.ID_A55, Profiles.ID_A56, Profiles.ID_A35) } + listOf(null)) {
-            assertEquals(p?.id, listOf(OneiosImageChoice.IOS_27_2, OneiosImageChoice.IOS_27, OneiosImageChoice.IOS_16_5_A56), OneiosImageChoice.choicesOf(p))
+            assertEquals(p?.id, listOf(OneiosImageChoice.IOS_27_2, OneiosImageChoice.IOS_27, OneiosImageChoice.IOS_16_5_A56, OneiosImageChoice.IPADOS_16_5_IPAD7_5), OneiosImageChoice.choicesOf(p))
             assertEquals(p?.id, OneiosImageChoice.ALL, OneiosImageChoice.choicesOf(p))
             assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p))
             assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p, "24B156"))
             assertEquals(p?.id, OneiosImageChoice.IOS_27, OneiosImageChoice.of(p, "24A446"))
             assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p, null))
             assertEquals(p?.id, OneiosImageChoice.IOS_16_5_A56, OneiosImageChoice.of(p, "20F66"))
+            assertEquals(p?.id, OneiosImageChoice.IPADOS_16_5_IPAD7_5, OneiosImageChoice.of(p, "iPadOS-20F66"))
             assertEquals(p?.id, OneiosImageChoice.IOS_27_2, OneiosImageChoice.of(p, "no-such-build"))
         }
         val a56 = Profiles.resolve("SM-A566B", "a56x", "s5e8855").profile

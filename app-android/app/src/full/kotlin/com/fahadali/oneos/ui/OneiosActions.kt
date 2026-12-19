@@ -317,7 +317,7 @@ internal object OneiosActions {
             }
         }
         val d = AlertDialog.Builder(a).setTitle(image.title).setMessage(text)
-            .setPositiveButton(R.string.oneios_make_image_start) { _, _ -> OneiosToolActivity.start(a, OneiosToolJob.Flow.MAKE_IMAGE, image.build) }
+            .setPositiveButton(R.string.oneios_make_image_start) { _, _ -> OneiosToolActivity.start(a, OneiosToolJob.Flow.MAKE_IMAGE, image.key) }
             .setNegativeButton(android.R.string.cancel, null)
         d.show()
     }

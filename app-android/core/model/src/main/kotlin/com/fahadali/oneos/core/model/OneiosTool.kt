@@ -484,8 +484,12 @@ data class OneiosImageChoice(
     /** "iOS 27.2.1 (24B156)", or "iPadOS 16.5 (20F66)" for an iPad set. */
     val title: String get() = "${family.word} $version ($build)"
 
+    /** What a pick is told by: the build for iOS, "iPadOS-<build>" for iPadOS (an iPad and an iPhone set can share a build). */
+    val key: String get() = if (family == OneiosFamily.IPADOS) "${family.word}-$build" else build
+
     /** The list's line: [title] and what is known of it, "iOS 27.2.1 (24B156), recommended" first. */
-    val label: String get() = NOTES[build]?.let { "$title, $it" } ?: title
+    val label: String get() =
+        NOTES[key]?.let { "$title, $it" } ?: title
 
     companion object {
         /** iOS 27.0.1 (24A446), iPhone18,2: older iOS 27 build (kept as secondary fallback; [OneiosTool.IPSW_PROFILE]). */
@@ -521,11 +525,22 @@ data class OneiosImageChoice(
          */
         val NOT_BOOTED: Set<String> = emptySet()
 
+        /**
+         * iPadOS 16.5 (20F66) from Apple's iPad 6th generation IPSW (iPad7,5, J71bAP, T8010): OneiOS's
+         * `profiles/ios-16.5-iPad7,5.toml`, its 11 members are 5,358,687,311 bytes (4.99 GiB). The room is an estimate.
+         * Never fetched, built or booted; its kernel.kc is the iPhone18,2 one.
+         */
+        val IPADOS_16_5_IPAD7_5 = OneiosImageChoice(
+            "runtime/lib/profiles/ios-16.5-iPad7-5.toml", "16.5", "20F66", 5_358_687_311L, 20L shl 30,
+            OneiosFamily.IPADOS,
+        )
+
         /** What the list says of each build beside its name ([label]): latest iOS 27.2.1 (24B156) is recommended. */
         val NOTES: Map<String, String> = mapOf(
             IOS_27_2.build to "recommended",
             IOS_27.build to "older",
             IOS_16_5_A56.build to "light, made for the Galaxy A-series, untested elsewhere",
+            "iPadOS-20F66" to "untested: iPad7,5 profile, never built or booted",
         )
 
         /** The iOS 27 builds of iPhone18,2 a set can be made of, the latest recommended build first. */
@@ -535,7 +550,7 @@ data class OneiosImageChoice(
          * The iPadOS sets a phone or tablet can make: empty until the runtime carries an iPad IPSW profile
          * (`lib/profiles/ipados-*.toml`, as [IOS_27_2]'s). An entry here shows beside the iOS ones in Make iOS image.
          */
-        val IPADOS_BUILDS: List<OneiosImageChoice> = emptyList()
+        val IPADOS_BUILDS: List<OneiosImageChoice> = listOf(IPADOS_16_5_IPAD7_5)
 
         /** Every firmware the app can make, iOS first, then iPadOS: iOS 27.2.1, iOS 27.0.1, iOS 16.5, then [IPADOS_BUILDS]. */
         val ALL: List<OneiosImageChoice> = IOS_27_BUILDS + IOS_16_5_A56 + IPADOS_BUILDS
@@ -556,7 +571,7 @@ data class OneiosImageChoice(
 
         /** The phone's choice of [build] (the user's pick); the recommended one when it offers no such build. */
         fun of(profile: PhoneProfile?, build: String?): OneiosImageChoice =
-            choicesOf(profile).firstOrNull { it.build == build } ?: of(profile)
+            choicesOf(profile).firstOrNull { it.key == build } ?: of(profile)
 
         /**
          * The Apple build whose kexts a staged image set's kernel.kc is prelinked with: the image's own build, except
